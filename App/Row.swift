@@ -36,6 +36,24 @@ enum JSON: Encodable {
         default: self = .text("\(v)")
         }
     }
+    /// Something read from JSON.
+    init(parsed v: Any) {
+        switch v {
+        case let n as NSNumber: self = CFGetTypeID(n) == CFBooleanGetTypeID() ? .flag(n.boolValue) : .number(n.doubleValue)
+        case let s as String: self = .text(s)
+        case let l as [Any]: self = .list(l.map(JSON.init(parsed:)))
+        case let o as [String: Any]: self = .object(o.mapValues(JSON.init(parsed:)))
+        default: self = .null
+        }
+    }
+    var isEmpty: Bool {
+        switch self {
+        case .null: true
+        case .list(let l): l.allSatisfy(\.isEmpty)
+        case .object(let o): o.values.allSatisfy(\.isEmpty)
+        default: false
+        }
+    }
     static func date(_ d: Date) -> JSON { .text(d.formatted(Row.time)) }
 
     func encode(to e: Encoder) throws {

@@ -8,11 +8,12 @@ final class SyncTests: XCTestCase {
         // After the first time, opening the app is enough.
         sync(add: 0, expect: "Nothing new")
         sync(add: 3, delete: true, expect: "3 added, 1 deleted")
+        garmin()
     }
 
     private func sync(add: Int, others: Bool = false, tap: Bool = false, delete: Bool = false, expect: String) {
         let app = XCUIApplication(), env = ProcessInfo.processInfo.environment
-        app.launchEnvironment = ["VIBE_URL": env["VIBE_URL"]!, "VIBE_KEY": env["VIBE_KEY"]!, "TEST_ADD": "\(add)"]
+        app.launchEnvironment = ["VIBE_URL": env["VIBE_URL"]!, "VIBE_KEY": env["VIBE_KEY"]!, "TEST_ADD": "\(add)", "TEST_GARMIN": env["VIBE_GARMIN"]!]
         if delete { app.launchEnvironment["TEST_DELETE"] = "1" }
         if others { app.launchEnvironment["TEST_OTHERS"] = "1" }
         app.launch()
@@ -29,6 +30,18 @@ final class SyncTests: XCTestCase {
         }
         shoot(app)
         XCTFail("expected \(expect). \(app.debugDescription)")
+    }
+    /// A pretend Garmin, tools/fake_garmin.py: its page signs itself in after a tap.
+    private func garmin() {
+        let app = XCUIApplication()
+        app.buttons["Settings"].tap()
+        app.buttons["Connect Garmin"].tap()
+        let sign = app.webViews.buttons["Sign in"]
+        XCTAssert(sign.waitForExistence(timeout: 30))
+        // The sheet may still be sliding up, and a tap can miss.
+        for _ in 0..<5 where sign.exists { sign.tap(); _ = sign.waitForNonExistence(timeout: 5) }
+        XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Up to date'")).firstMatch.waitForExistence(timeout: 180), app.debugDescription)
+        shoot(app)
     }
     private func shoot(_ app: XCUIApplication) {
         let a = XCTAttachment(screenshot: app.screenshot()); a.lifetime = .keepAlways; add(a)

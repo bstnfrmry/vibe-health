@@ -13,12 +13,18 @@ final class Syncer: ObservableObject {
     #endif
     @Published private(set) var running = false
     @Published private(set) var step = 0
+    /// Now copying from Garmin.
+    @Published private(set) var garmin = false
     @Published private(set) var finished = false
     /// Only types that had something to send.
     @Published private(set) var progress: [String: Progress] = [:]
     @Published private(set) var problems: [String] = []
     @Published private(set) var needsPermission = false
     @Published private(set) var lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date
+    /// Whether to copy Apple Health, from Settings.
+    @Published var apple = UserDefaults.standard.object(forKey: "apple") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(apple, forKey: "apple") }
+    }
     let mac = Mac.saved()
     /// Opened again while a sync was still running, or stuck since the iPhone paused the app.
     private var reopened = false
@@ -38,7 +44,7 @@ final class Syncer: ObservableObject {
         await checkPermission()
         if running { reopened = true; return }
         // Not again right away, as when closing Control Center. The first time, you tap the button.
-        if needsPermission || done.map({ $0.timeIntervalSinceNow > -60 }) == true { return }
+        if (apple && needsPermission) || done.map({ $0.timeIntervalSinceNow > -60 }) == true { return }
         await sync()
     }
 
@@ -62,7 +68,7 @@ final class Syncer: ObservableObject {
     private func woken() async {
         guard UIApplication.shared.applicationState == .background, !running else { return }
         await checkPermission()
-        if needsPermission { return }
+        if needsPermission || !apple { return }
         // iOS gives about 30 seconds. What's left goes next time.
         let work = Task { await sync() }
         let limit = Task { try await Task.sleep(for: .seconds(20)); work.cancel() }
@@ -80,13 +86,13 @@ final class Syncer: ObservableObject {
         // Health data can't be read once the iPhone locks, and the first sync can be long.
         UIApplication.shared.isIdleTimerDisabled = true
         defer { running = false; UIApplication.shared.isIdleTimerDisabled = false }
-        if needsPermission { await allow() }
+        if apple && needsPermission { await allow() }
         do {
             #if targetEnvironment(simulator)
             try await TestData.add()
             #endif
             let database = try await mac.hello().database
-            for (i, type) in HealthType.all.enumerated() {
+            for (i, type) in HealthType.all.enumerated() where apple {
                 step = i
                 try Task.checkCancellation()
                 // A type Apple won't let us read shouldn't hold up the others.
@@ -95,12 +101,17 @@ final class Syncer: ObservableObject {
                     if e.code != .errorAuthorizationNotDetermined { problems.append("\(type.name): \(e.localizedDescription)") }
                 }
             }
-            try await snapshots(to: mac, database)
-            finished = true; done = .now
+            if apple { try await snapshots(to: mac, database) }
             if problems.isEmpty {
                 lastSync = .now
                 UserDefaults.standard.set(lastSync, forKey: "lastSync")
             }
+            // Last, so trouble at Garmin doesn't hold up Apple Health. It needs a web page, so not in the background.
+            if Garmin.shared.connected, UIApplication.shared.applicationState != .background {
+                garmin = true; defer { garmin = false }
+                do { try await Garmin.shared.sync(to: mac, database) } catch { if !reopened && !Task.isCancelled { problems.append(error.localizedDescription) } }
+            }
+            finished = true; done = .now
         } catch {
             if reopened { Task { await sync() } }
             else if !Task.isCancelled {

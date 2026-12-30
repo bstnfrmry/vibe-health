@@ -23,7 +23,7 @@ TOTALS = set("""active_energy_burned apple_exercise_time apple_move_time apple_s
 TOTAL_PREFIXES = ("distance_", "dietary_")
 BUCKETS = {"day": "%Y-%m-%d", "month": "%Y-%m", "year": "%Y"}
 
-INSTRUCTIONS = """The user's own Apple Health history, copied from their iPhone to a SQLite database on this Mac.
+INSTRUCTIONS = """The user's own Apple Health history, and Garmin Connect's if they use it, copied from their iPhone to a SQLite database on this Mac.
 Call `types` first to see what there is. Use `trend` for totals and averages over time, `sleep` for nights, and `query` for the rest.
 The data is only as recent as the last sync, which can be hours ago, so check the last date before saying something didn't happen.
 This is private health data: read what the question needs, no more."""
@@ -39,6 +39,8 @@ samples(uuid, type, start, end, value, unit, source, device, details, received_a
 - workout: value is minutes. details has activity, events, and totals or averages such as details->>'$.distance_walking_running.total'.
 - workout_route: details has points and columns. heart_rate and similar: details may have min, max and readings (seconds from start, value).
 - sleep_analysis, symptoms and other events: value is Apple's code, details->>'$.label' says what it means.
+- garmin_*: from Garmin Connect, a separate copy. A garmin_activity may also be a workout, so don't add them up. garmin_day has daily summaries,
+  garmin_training_readiness has details->>'$.recoveryTime' in minutes, and the *_detail types are long: take one field.
 - activity_rings: one row a day, with goals. electrocardiogram: details has result and microvolts.
 - When joining json_each(samples.details), write samples.type and samples.value: json_each has columns with the same names."""
 

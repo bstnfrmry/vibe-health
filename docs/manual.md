@@ -8,6 +8,18 @@ You need a Mac with Xcode and [xcodegen](https://github.com/yonaskolb/XcodeGen),
 2. `tools/install.sh` installs the app and gives it the Mac's address and key. The iPhone has to be unlocked, and plugged in or on the same Wi-Fi. You only need this again to update the app.
 3. Tap **Sync now** on the iPhone and turn on everything you want to copy. Keep the app open until the first sync is done.
 
+## Garmin Connect
+
+In the app, open Settings (the gear), then **Connect Garmin**, and sign in with your email and password. Garmin's page closes by itself, and the sync starts.
+
+It copies activities with their tracks, daily summaries, sleep, HRV, training readiness with recovery time, Body Battery, training status, VO2 max, race predictions, weight, blood pressure, nutrition, personal records and more. Then come the details of each day, such as heart rate and stress minute by minute: up to 500 requests per sync, newest first, so a long history takes several syncs.
+
+- It goes back to a year before your first activity.
+- It syncs only while the app is open, not in the background.
+- Unlike the rest, it has only been tried on an account without watch data. Sleep, HRV and the other daily measurements are tested with made-up answers.
+- It isn't official. If something is missing, `garmin_sources` says what each source answered.
+- **Disconnect Garmin** ends the session on the iPhone. What's on the Mac stays.
+
 ## Query
 
 The database is `~/Library/Application Support/VibeHealth/health.db`.
@@ -42,6 +54,19 @@ Some types put more in `details`:
 | `state_of_mind` | -1 to 1 | `kind`, `feelings`, `about` |
 | `activity_rings` | active kcal | one row per day, with goals |
 | `profile` | | date of birth, sex, blood type |
+
+Garmin's types start with `garmin_`, and `details` holds Garmin's own answer, without your name and ids:
+
+| type | value |
+|---|---|
+| `garmin_activity` | minutes. `garmin_activity_detail` has the track and the samples |
+| `garmin_day` | steps. `details` has the whole daily summary |
+| `garmin_sleep`, `garmin_body_battery`, `garmin_training_status`… | in `details` |
+| `garmin_hrv` | average of the night, in ms |
+| `garmin_training_readiness` | score. `details->>'$.recoveryTime'` is in minutes |
+| `garmin_sleep_detail`, `garmin_heart_rate_detail`, `garmin_stress_detail`… | one row per day, with every reading |
+
+If Garmin also writes to Apple Health, the same workout is there twice: as `workout` and as `garmin_activity`.
 
 Sleep per stage for the last week:
 
@@ -89,5 +114,5 @@ The key and the database are in that folder, readable only by you, and never in 
 
 ## Change it
 
-- `tools/test.sh` checks the receiver and the MCP server, then syncs fake data from the simulator into a throwaway database.
+- `tools/test.sh` checks the receiver and the MCP server, then syncs fake data, and a pretend Garmin, from the simulator into a throwaway database.
 - `tools/apple-types.py` reads the list of types from Apple's headers. Run it after an Xcode update to pick up new ones.

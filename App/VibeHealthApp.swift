@@ -21,6 +21,7 @@ extension Color { static let vibe = Color(red: 1, green: 0.32, blue: 0.47) }
 
 struct SyncView: View {
     @EnvironmentObject private var syncer: Syncer
+    @ObservedObject private var garmin = Garmin.shared
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -43,19 +44,19 @@ struct SyncView: View {
                     Section(syncer.running ? "Syncing" : "Just synced") {
                         if syncer.running {
                             let type = HealthType.all[syncer.step]
-                            ProgressView(value: Double(syncer.step), total: Double(HealthType.all.count)) { Text(type.name) }
+                            if syncer.garmin {
+                                ProgressView { Text("Garmin: \(garmin.status)") }.progressViewStyle(.linear)
+                            } else {
+                                ProgressView(value: Double(syncer.step), total: Double(HealthType.all.count)) { Text(type.name) }
+                            }
                         }
                         ForEach(HealthType.all.filter { syncer.progress[$0.id] != nil }) { TypeRow(type: $0, progress: syncer.progress[$0.id]!) }
-                        if syncer.finished && syncer.progress.isEmpty { Text("Nothing new").foregroundStyle(.secondary) }
+                        if syncer.finished && syncer.progress.isEmpty && syncer.problems.isEmpty { Text("Nothing new").foregroundStyle(.secondary) }
                     }
-                }
-                Section {
-                    if syncer.needsPermission { Button("Allow access to Health") { Task { await syncer.allow() } } }
-                } footer: {
-                    Text("If something is missing, check that Vibe Health may read it, in your Health app's sharing settings. Apple doesn't tell apps when you've refused.")
                 }
             }
             .navigationTitle("Vibe Health")
+            .toolbar { NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gearshape") } }
             .safeAreaInset(edge: .bottom) {
                 Button { Task { await syncer.sync() } } label: {
                     Text(syncer.running ? "Syncing…" : "Sync now").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -78,5 +79,45 @@ struct TypeRow: View {
             Text("\(progress.added) added" + (progress.deleted > 0 ? ", \(progress.deleted) deleted" : "")).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// What to copy from, and where to.
+struct SettingsView: View {
+    @EnvironmentObject private var syncer: Syncer
+    @ObservedObject private var garmin = Garmin.shared
+    @Environment(\.openURL) private var openURL
+    @State private var disconnecting = false
+
+    var body: some View {
+        List {
+            Section {
+                Toggle("Sync Apple Health", isOn: $syncer.apple).disabled(syncer.running)
+                if syncer.needsPermission { Button("Allow access") { Task { await syncer.allow() } } }
+                Button("Open the Health app") { openURL(URL(string: "x-apple-health://")!) }
+            } header: { Text("Apple Health") } footer: {
+                Text("To choose what Vibe Health may read, open the Health app, tap your picture, then Apps. Apple doesn't tell apps when you've refused something.")
+            }
+            Section {
+                if garmin.connected {
+                    LabeledContent("Account", value: "Connected")
+                    if !garmin.status.isEmpty { LabeledContent("Status", value: garmin.status) }
+                    Button("Sign in again") { garmin.connect() }.disabled(syncer.running)
+                    Button("Disconnect Garmin", role: .destructive) { disconnecting = true }.disabled(syncer.running)
+                } else {
+                    Button("Connect Garmin") { garmin.connect() }.disabled(syncer.running || syncer.mac == nil)
+                }
+            } header: { Text("Garmin Connect") } footer: {
+                Text("You sign in on Garmin's own page, and your password stays there. This isn't an official connection, so it can stop working when Garmin changes its site. Garmin syncs only while the app is open.")
+            }
+            Section("Mac") {
+                LabeledContent("Sends to", value: syncer.mac?.url.host()?.components(separatedBy: ".").first ?? "Not set up")
+            }
+        }
+        .navigationTitle("Settings")
+        .sheet(isPresented: $garmin.signingIn) { GarminSignIn(garmin: garmin) }
+        .confirmationDialog("Disconnect Garmin?", isPresented: $disconnecting, titleVisibility: .visible) {
+            Button("Disconnect", role: .destructive) { Task { await garmin.disconnect() } }
+        } message: { Text("What's already on your Mac stays there.") }
     }
 }
