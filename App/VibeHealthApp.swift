@@ -1,8 +1,17 @@
 import SwiftUI
 
+/// Runs even when iOS starts the app in the background, without a window.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        Syncer.shared.watch()
+        return true
+    }
+}
+
 @main
 struct VibeHealthApp: App {
-    @StateObject private var syncer = Syncer()
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
+    @StateObject private var syncer = Syncer.shared
     var body: some Scene {
         WindowGroup { SyncView().environmentObject(syncer).preferredColorScheme(.dark).tint(.vibe) }
     }
@@ -42,7 +51,6 @@ struct SyncView: View {
                 }
                 Section {
                     if syncer.needsPermission { Button("Allow access to Health") { Task { await syncer.allow() } } }
-                    Button("Choose medications and prescriptions") { Task { await syncer.choosePersonal() } }.disabled(syncer.running)
                 } footer: {
                     Text("If something is missing, check that Vibe Health may read it, in your Health app's sharing settings. Apple doesn't tell apps when you've refused.")
                 }
@@ -58,7 +66,7 @@ struct SyncView: View {
                 .background(.bar)
             }
         }
-        .task(id: phase) { if phase == .active { await syncer.checkPermission() } }
+        .onChange(of: phase, initial: true) { if phase == .active { Task { await syncer.opened() } } }
     }
 }
 

@@ -13,7 +13,7 @@ UNITS = {"HeartRate": "count/min", "RespiratoryRate": "count/min", "UVExposure":
 # The one type whose real identifier differs from its name in the headers.
 RENAMED = {"EnvironmentalAudioExposureEvent": "AudioExposureEvent"}
 ENUMS = ["HKWorkoutActivityType", "HKWorkoutEventType", "HKElectrocardiogramClassification", "HKElectrocardiogramSymptomsStatus",
-         "HKStateOfMindKind", "HKStateOfMindLabel", "HKStateOfMindAssociation", "HKMedicationDoseEventLogStatus",
+         "HKStateOfMindKind", "HKStateOfMindLabel", "HKStateOfMindAssociation",
          "HKBiologicalSex", "HKBloodType", "HKFitzpatrickSkinType", "HKWheelchairUse"]
 
 

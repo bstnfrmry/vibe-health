@@ -8,8 +8,6 @@ You need a Mac with Xcode and [xcodegen](https://github.com/yonaskolb/XcodeGen),
 2. `tools/install.sh` installs the app and gives it the Mac's address and key. The iPhone has to be unlocked, and plugged in or on the same Wi-Fi. You only need this again to update the app.
 3. Tap **Sync now** on the iPhone and turn on everything you want to copy. Keep the app open until the first sync is done.
 
-Medications and glasses prescriptions have their own button, because Apple asks you to pick them one by one.
-
 ## Query
 
 The database is `~/Library/Application Support/VibeHealth/health.db`.
@@ -54,6 +52,27 @@ FROM samples WHERE type = 'sleep_analysis' AND start > date('now', '-7 days') GR
 
 An iPhone and a watch both count steps, energy and distance. Adding up every row counts some of them twice, so filter by `source` or `device`.
 
+## Ask an AI
+
+`mac/mcp_server.py` is an MCP server: it lets an AI app on this Mac read the database. For Claude Code, from this folder:
+
+```sh
+claude mcp add --scope user vibe-health -- /usr/bin/python3 "$PWD/mac/mcp_server.py"
+```
+
+For other apps, give them the command `/usr/bin/python3` with the full path of `mac/mcp_server.py` as its argument. The app starts it when needed.
+
+| tool | |
+|---|---|
+| `types` | what's stored, with dates and sources |
+| `trend` | one measurement per day, month or year |
+| `sleep` | hours and stages per night |
+| `query` | any SQL that only reads |
+
+`trend` and `sleep` don't count twice what several devices recorded: `trend` keeps the highest source of each hour, and `sleep` picks one source per night. So a total can differ a little from the Health app.
+
+It has no port, and can't write or open other files. But what the AI reads goes to whoever runs that AI, such as Anthropic for Claude.
+
 ## Who can send data
 
 The receiver listens on the Mac's Tailscale address only. It needs the key, and it locks onto the first iPhone or iPad signed in to Tailscale as you that arrives with it. To switch phones, delete `~/Library/Application Support/VibeHealth/phone`.
@@ -62,12 +81,13 @@ The key and the database are in that folder, readable only by you, and never in 
 
 ## Limits
 
-- You start each sync by hand, and the iPhone has to stay unlocked while it runs.
+- After the first time, it syncs when you open the app, and in the background about once an hour at most. iOS decides when, only while the iPhone is unlocked, and not if you've swiped the app away.
+- Keep the app open for the first sync, or any long one. If it's cut off, it continues when you open the app again.
 - The Mac has to be awake. If it isn't, sync again later: nothing is lost.
 - iOS forgets deletions after a while. If you don't sync for a long time, some deleted samples may stay on the Mac.
-- Medical records from hospitals and clinical documents aren't copied.
+- Medical records from hospitals, clinical documents, medications and glasses prescriptions aren't copied.
 
 ## Change it
 
-- `tools/test.sh` checks the receiver, then syncs fake data from the simulator into a throwaway database.
+- `tools/test.sh` checks the receiver and the MCP server, then syncs fake data from the simulator into a throwaway database.
 - `tools/apple-types.py` reads the list of types from Apple's headers. Run it after an Xcode update to pick up new ones.

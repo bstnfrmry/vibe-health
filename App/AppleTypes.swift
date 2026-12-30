@@ -203,7 +203,6 @@ enum AppleTypes {
         "HKStateOfMindKind": [1: "momentary emotion", 2: "daily mood"],
         "HKStateOfMindLabel": [1: "amazed", 2: "amused", 3: "angry", 4: "anxious", 5: "ashamed", 6: "brave", 7: "calm", 8: "content", 9: "disappointed", 10: "discouraged", 11: "disgusted", 12: "embarrassed", 13: "excited", 14: "frustrated", 15: "grateful", 16: "guilty", 17: "happy", 18: "hopeless", 19: "irritated", 20: "jealous", 21: "joyful", 22: "lonely", 23: "passionate", 24: "peaceful", 25: "proud", 26: "relieved", 27: "sad", 28: "scared", 29: "stressed", 30: "surprised", 31: "worried", 32: "annoyed", 33: "confident", 34: "drained", 35: "hopeful", 36: "indifferent", 37: "overwhelmed", 38: "satisfied"],
         "HKStateOfMindAssociation": [1: "community", 2: "current events", 3: "dating", 4: "education", 5: "family", 6: "fitness", 7: "friends", 8: "health", 9: "hobbies", 10: "identity", 11: "money", 12: "partner", 13: "self care", 14: "spirituality", 15: "tasks", 16: "travel", 17: "work", 18: "weather"],
-        "HKMedicationDoseEventLogStatus": [1: "not interacted", 2: "notification not sent", 3: "snoozed", 4: "taken", 5: "skipped", 6: "not logged"],
         "HKBiologicalSex": [0: "not set", 1: "female", 2: "male", 3: "other"],
         "HKBloodType": [0: "not set", 1: "a positive", 2: "a negative", 3: "b positive", 4: "b negative", 5: "ab positive", 6: "ab negative", 7: "o positive", 8: "o negative"],
         "HKFitzpatrickSkinType": [0: "not set", 1: "i", 2: "ii", 3: "iii", 4: "iv", 5: "v", 6: "vi"],

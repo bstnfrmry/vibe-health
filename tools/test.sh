@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests the receiver, then syncs fake data from the simulator into a throwaway database.
+# Tests the receiver and the MCP server, then syncs fake data from the simulator into a throwaway database.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 /usr/bin/python3 -m unittest discover mac

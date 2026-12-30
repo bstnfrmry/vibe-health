@@ -4,17 +4,19 @@
 
 An iPhone app that copies Apple Health to your own Mac.
 
-Apple Health has no API, so your scripts, your databases and your AI can't read it. Tap Sync now, and it all lands in one SQLite file they can.
+Apple Health has no API, so your scripts, your databases and your AI can't read it. Tap Sync now once, and it all lands in one SQLite file they can.
 
 ![On the iPhone](docs/iphone.png)
 
 **It takes nearly everything.** Workouts with their routes, heart rate, sleep, weight, ECGs, moods, symptoms, food: about 200 kinds of data, with the full history.
 
-**After that, only what's new.** The next sync sends what you've added or deleted since. If it's cut off, it picks up where it was.
+**Then it keeps up by itself.** It syncs when you open it, and in the background when iOS allows. It sends only what you've added or deleted since. If it's cut off, it picks up where it was.
+
+**Your AI can ask.** An MCP server on your Mac lets Claude and others read it: "how did I sleep this month?" It can't change anything, and it only runs while your AI is using it.
 
 **It works away from home.** Your iPhone reaches your Mac over Tailscale, from any network.
 
-**It stays yours.** There's no server and no account. Your Mac listens on your private network only, and accepts one phone: yours.
+**It stays yours.** There's no server and no account. Your Mac listens on your private network only, and accepts one phone: yours. Only what you ask an AI goes further: what it reads is sent to whoever runs it.
 
 ---
 

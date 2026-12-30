@@ -16,14 +16,9 @@ struct HealthType: Identifiable {
         return [workouts] + AppleTypes.categories.map(category) + special + quantities.map(quantity)
     }()
 
-    /// What the permission sheet asks for. Medications and prescriptions have their own, where you pick them one by one.
-    static let reads: Set<HKObjectType> = Set(all.map(\.sample).filter { !($0 is HKCorrelationType) && !personal($0) } as [HKObjectType])
+    /// What the permission sheet asks for.
+    static let reads: Set<HKObjectType> = Set(all.map(\.sample).filter { !($0 is HKCorrelationType) } as [HKObjectType])
         .union([.activitySummaryType()]).union(Profile.types)
-
-    private static func personal(_ t: HKSampleType) -> Bool {
-        if #available(iOS 26, *), t is HKMedicationDoseEventType { return true }
-        return t.requiresPerObjectAuthorization()
-    }
 
     init(_ apple: String, _ sample: HKSampleType, batch: Int = 5000, rows: @escaping ([HKSample]) async throws -> [Row]) {
         let words = apple.replacing(/([a-z0-9])([A-Z])/) { "\($0.1) \($0.2)" }.replacing(/([A-Z])([A-Z][a-z])/) { "\($0.1) \($0.2)" }
@@ -108,7 +103,7 @@ struct HealthType: Identifiable {
     // MARK: Everything else
 
     private static let special: [HealthType] = {
-        var out = [
+        return [
             HealthType("WorkoutRoute", HKSeriesType.workoutRoute(), batch: 10, HKWorkoutRoute.self) { r, row in
                 var points: [JSON] = []
                 for try await l in HKWorkoutRouteQueryDescriptor(r).results(for: Health.store) {
@@ -162,42 +157,8 @@ struct HealthType: Identifiable {
                     .object(["hz": Unit("Hz").json(p.frequency), "left_db": db.json(p.leftEarSensitivity), "right_db": db.json(p.rightEarSensitivity)])
                 })
             },
-            HealthType("VisionPrescription", HKObjectType.visionPrescriptionType(), HKVisionPrescription.self) { p, row in
-                row.details["issued"] = .date(p.dateIssued)
-                if let d = p.expirationDate { row.details["expires"] = .date(d) }
-                func eye(_ l: HKLensSpecification?) -> JSON {
-                    guard let l else { return .null }
-                    let d = Unit("D")
-                    return .object(["sphere": d.json(l.sphere), "cylinder": d.json(l.cylinder), "axis_deg": Unit("deg").json(l.axis), "add": d.json(l.addPower)])
-                }
-                if let g = p as? HKGlassesPrescription {
-                    row.details["kind"] = .text("glasses"); row.details["left"] = eye(g.leftEye); row.details["right"] = eye(g.rightEye)
-                } else if let c = p as? HKContactsPrescription {
-                    row.details["kind"] = .text("contacts"); row.details["left"] = eye(c.leftEye); row.details["right"] = eye(c.rightEye)
-                    row.details["brand"] = .text(c.brand)
-                }
-            },
             correlation("BloodPressure", .bloodPressure), correlation("Food", .food),
         ]
-        if #available(iOS 26, *) {
-            out.append(HealthType("MedicationDose", HKObjectType.medicationDoseEventType()) { samples in
-                let known = samples.isEmpty ? [] : try await HKUserAnnotatedMedicationQueryDescriptor().result(for: Health.store)
-                return samples.map { s in
-                    var row = Row(s)
-                    guard let d = s as? HKMedicationDoseEvent else { return row }
-                    let med = known.first { $0.medication.identifier == d.medicationConceptIdentifier }
-                    row.value = d.doseQuantity
-                    row.unit = d.unit.unitString
-                    row.details["medication"] = med.map { .text($0.medication.displayText) } ?? .null
-                    row.details["nickname"] = med?.nickname.map(JSON.text) ?? .null
-                    row.details["status"] = name("HKMedicationDoseEventLogStatus", d.logStatus.rawValue)
-                    row.details["scheduled"] = d.scheduledDate.map(JSON.date) ?? .null
-                    row.details["scheduled_dose"] = d.scheduledDoseQuantity.map(JSON.number) ?? .null
-                    return row
-                }
-            })
-        }
-        return out
     }()
 
     /// Samples that belong together. Each is also a row of its own, under its own type.
