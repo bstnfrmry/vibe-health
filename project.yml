@@ -1,0 +1,54 @@
+name: VibeHealth
+options:
+  bundleIdPrefix: com.bastien
+  deploymentTarget: { iOS: "18.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: 29XMPG3827
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  VibeHealth:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bastien.vibehealth
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    entitlements:
+      path: App/VibeHealth.entitlements
+      properties: { com.apple.developer.healthkit: true }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Vibe Health
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: "" }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
+        NSHealthShareUsageDescription: Vibe Health copies your health data to your own Mac.
+        # Only the simulator build writes, to have something to sync.
+        NSHealthUpdateUsageDescription: Vibe Health adds test data in the simulator.
+        # Plain HTTP, to Tailscale names only. Tailscale encrypts the traffic.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            ts.net: { NSIncludesSubdomains: true, NSExceptionAllowsInsecureHTTPLoads: true }
+          NSAllowsLocalNetworking: true
+  VibeHealthUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AppUITests]
+    dependencies: [{ target: VibeHealth }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.bastien.vibehealth.uitests } }
+schemes:
+  VibeHealth:
+    build: { targets: { VibeHealth: all } }
+    test: { targets: [VibeHealthUITests] }

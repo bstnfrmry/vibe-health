@@ -1,0 +1,9 @@
+.DS_Store
+build*/
+VibeHealth.xcodeproj/
+xcuserdata/
+__pycache__/
+# Health data and the key live in ~/Library/Application Support/VibeHealth. These are a safety net.
+*.db
+*.db-*
+key
