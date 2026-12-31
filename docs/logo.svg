@@ -1,18 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <radialGradient id="bg" cx="512" cy="480" r="640" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3a0f22"/><stop offset=".55" stop-color="#1c0b14"/><stop offset="1" stop-color="#07080b"/>
-    </radialGradient>
-    <linearGradient id="ink" x1="240" y1="200" x2="790" y2="740" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff8f7a"/><stop offset="1" stop-color="#ff3d77"/>
-    </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
-    <path id="heart" d="M512 716 C420 640 262 530 262 384 C262 292 328 232 402 232 C452 232 490 258 512 300 C534 258 572 232 622 232 C696 232 762 292 762 384 C762 530 604 640 512 716 Z"/>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#bg)"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <use href="#heart" stroke="#e0245e" stroke-width="84" opacity=".75" filter="url(#glow)"/>
-    <use href="#heart" stroke="url(#ink)" stroke-width="62"/>
-    <path d="M162 868H442L484 818L540 918L582 868H862" stroke="#fff" stroke-width="30"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<radialGradient id="bg" cx=".5" cy=".45" r=".62"><stop offset="0" stop-color="#2c0a12"/><stop offset=".55" stop-color="#14070a"/><stop offset="1" stop-color="#070506"/></radialGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="160" y1="240" x2="860" y2="640"><stop offset="0" stop-color="#ff5a68"/><stop offset=".5" stop-color="#ff2945"/><stop offset="1" stop-color="#f0002c"/></linearGradient>
+<filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+<filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+<g id="mark" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="62">
+<path d="M512 716C420 640 262 530 262 384C262 292 328 232 402 232C452 232 490 258 512 300C534 258 572 232 622 232C696 232 762 292 762 384C762 530 604 640 512 716Z"/>
+</g>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<use href="#mark" stroke="#ff1030" opacity=".6" filter="url(#b1)"/>
+<use href="#mark" stroke="#ff2945" opacity=".5" filter="url(#b2)"/>
+<use href="#mark" stroke="url(#g)"/>
+<path d="M162 868H446L484 816L540 918L582 868H862" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

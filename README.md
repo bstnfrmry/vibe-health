@@ -22,4 +22,4 @@ Apple Health has no API, and Garmin keeps its own for companies, so your scripts
 
 ---
 
-Made for my own questions about my own data. Its siblings are [Vibe Run](https://github.com/bstnfrmry/vibe-run), for running outside, and [Vibe Ride](https://github.com/bstnfrmry/vibe-ride), for the home trainer. How to set it up and query it is in [the manual](docs/manual.md). The map of Garmin's addresses comes from [python-garminconnect](https://github.com/cyberjunky/python-garminconnect).
+Made for my own questions about my own data. Its siblings are [Vibe Run](https://github.com/bstnfrmry/vibe-run), for running outside, [Vibe Ride](https://github.com/bstnfrmry/vibe-ride), for the home trainer, and [Vibe Lift](https://github.com/bstnfrmry/vibe-lift), for the gym. How to set it up and query it is in [the manual](docs/manual.md). The map of Garmin's addresses comes from [python-garminconnect](https://github.com/cyberjunky/python-garminconnect).
